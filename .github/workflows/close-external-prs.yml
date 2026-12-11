@@ -19,6 +19,10 @@ name: Close external pull requests
 # version closed our own app's PR seconds after it opened. Where the branch
 # lives is the fact the threat model is about, and it covers a maintainer, a
 # bot, Dependabot and a stranger in one line.
+#
+# Known gap: this fires when the PR's CI ends. GitHub holds the CI of a
+# first-time outside contributor until a maintainer approves the run, so that
+# first PR is closed by hand. CONTRIBUTING.md says so.
 
 on:
   workflow_run:
