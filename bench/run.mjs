@@ -107,7 +107,9 @@ async function main() {
     const perModel = dataset.reduce((sum, example) => sum + price * estimateTokens(example.text, example.parentText), 0);
     console.log(`  ${id.padEnd(38)} $${perModel.toFixed(5)} for ${dataset.length} calls`);
   }
-  console.log(`estimate: $${estimate.toFixed(4)} · cap: $${args.maxCostUsd.toFixed(2)}`);
+  console.log(
+    `estimate: $${estimate.toFixed(4)} (a floor, not a forecast: the measured run came in 2.4x higher) · cap: $${args.maxCostUsd.toFixed(2)}`,
+  );
   if (estimate > args.maxCostUsd && !args.yes) {
     throw new Error(
       `the estimate $${estimate.toFixed(4)} is above the cap $${args.maxCostUsd.toFixed(2)}. Raise --max-cost-usd or pass --yes to run with the stop guard anyway.`,
@@ -181,7 +183,9 @@ async function main() {
   const summary = lib.computeSummary(rows, models, args.threshold);
   const ranked = lib.rankModels(summary.models);
   const stamp = new Date().toISOString().slice(0, 10);
-  const base = join(ROOT, 'docs/evidence', `bench-${stamp}${args.label ? `-${args.label}` : ''}`);
+  // A partial run must never overwrite the evidence of a full one.
+  const suffix = `${args.label ? `-${args.label}` : ''}${args.limit > 0 ? `-limit${args.limit}` : ''}`;
+  const base = join(ROOT, 'docs/evidence', `bench-${stamp}${suffix}`);
   await mkdir(dirname(base), { recursive: true });
 
   const payload = {
@@ -211,7 +215,13 @@ async function main() {
       `| ${m.model} | ${m.accuracy.toFixed(3)} | ${m.precision.toFixed(3)} | ${m.recall.toFixed(3)} | ${m.falsePositiveRate.toFixed(3)} | ${m.brier.toFixed(3)} | ${Math.round(m.latencyP50Ms)} ms | ${Math.round(m.latencyP95Ms)} ms | $${m.costPer1kUsd.toFixed(3)} |`,
     );
   }
+  const ratio = estimate > 0 ? spent / estimate : 0;
   console.log(`\nmeasured $${spent.toFixed(6)} in ${(durationMs / 1000).toFixed(1)}s · wrote ${base}.json and .csv`);
+  if (ratio > 1.5) {
+    console.log(
+      `the floor was $${estimate.toFixed(4)} and the real cost was ${ratio.toFixed(1)}x that. Raise the cap before a bigger run.`,
+    );
+  }
 }
 
 await main();

@@ -97,6 +97,16 @@ bot than keep quiet about one picks it.
 Do not change the gate from 0.7 on this dataset. At 0.5 all three top models buy recall by calling
 people AI, and the mistaken accusation is the one mistake this product cannot repair.
 
+## Why 0.7 and not 0.6
+
+`typesafe/jev-1.14` scores better at 0.6: recall 0.447 with **zero** false positives, against 0.376
+at 0.7. The gate is leaving recall on the table on purpose.
+
+The reason is the margin. The highest-scoring human in this set sits at 0.59, so 0.6 is one example
+away from accusing a person, and six humans scoring 0.55 or more is not a sample to calibrate a
+threshold on. **0.7 is conservative by design, not optimal.** It stays until a real labeled set says
+otherwise, and any change to it has to come with the number that justifies it.
+
 ## Limits
 
 - Synthetic labels, written by one person, in English only. No claim about real X traffic yet.
@@ -107,6 +117,11 @@ people AI, and the mistaken accusation is the one mistake this product cannot re
 - One run, one moment in time: the catalog moves and a model id can change build under the same name.
   Every row records the resolved model string the API returned.
 - The heygen p95 of 1508 ms is one provider under load, not a property of the model.
+- **The cost estimate is a floor, not a forecast.** The runner estimated $0.0210 and the run cost
+  $0.0506, 2.4× more, because the estimate prices the catalog at short prompts while real state,
+  questions and criteria are longer, and because one model charged well above its listed price. The
+  runner now labels it a floor and warns when measured cost exceeds it. The extension's own meter
+  never estimates: it sums the measured `usage.cost` of calls actually made.
 
 ## Reproduce
 
