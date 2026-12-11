@@ -10,6 +10,10 @@ name: Close external pull requests
 # fires from the base repository after CI finishes, with a write-capable token,
 # which is what closing a PR needs. If `workflow_run` ever fails the same way,
 # the honest move is to document manual closing, not to promise automation.
+#
+# Known gap: this fires when the PR's CI ends. GitHub holds the CI of a
+# first-time outside contributor until a maintainer approves the run, so that
+# first PR is closed by hand. CONTRIBUTING.md says so.
 
 on:
   workflow_run:
