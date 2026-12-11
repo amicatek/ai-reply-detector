@@ -9,6 +9,12 @@ does not allow disabling PRs, so a workflow does it: `.github/workflows/close-ex
 closes any PR from a fork and leaves a comment pointing here. A branch pushed to this repository is a
 maintainer's work and stays open. Do not take it personally, and do not open a PR to argue about it.
 
+That workflow reacts to the end of the pull request's CI run, not to the pull request itself, because
+`pull_request_target` never starts on this repository. GitHub holds the CI of a first-time outside
+contributor until a maintainer approves the run, and while it is held the close step does not run
+either. So a first pull request from a new contributor can stay open until a maintainer closes it by
+hand. The automation covers the repeat case; the first one may need a person.
+
 ## How to contribute
 
 1. Open an [issue](https://github.com/amicatek/ai-reply-detector/issues/new/choose). Two templates:

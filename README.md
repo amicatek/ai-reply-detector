@@ -141,7 +141,8 @@ Architecture, thresholds and the error table are in [SPEC.md](SPEC.md).
 
 ## Contributing
 
-Issues are open, pull requests from forks are closed automatically. See
+Issues are open, pull requests from forks are closed by a workflow, and by hand when GitHub holds
+their CI for approval. See
 [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
 
 ## License
