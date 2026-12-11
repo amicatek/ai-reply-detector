@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "lint": "tsc --noEmit && vitest run",
     "e2e": "node e2e/demo.mjs",
-    "e2e:xvfb": "xvfb-run -a node e2e/demo.mjs"
+    "e2e:xvfb": "xvfb-run -a node e2e/demo.mjs",
+    "bench": "node bench/run.mjs"
   },
   "devDependencies": {
     "@types/chrome": "^0.1.30",

@@ -110,6 +110,16 @@ of them.
 3. The gate in `src/shared/gate.ts`: 0.70 or more confirms, 0.30 or less reads human, and the band
    between is `unsure`. Every threshold is a named constant next to the mistake it prevents.
 
+## Benchmark
+
+Five models, 157 labeled examples, 785 calls, $0.0506 measured. Full method and the tables are in
+[BENCHMARK.md](docs/BENCHMARK.md).
+
+| Model at the 0.7 gate | Accuracy | Precision | Recall | False positives | p50 | $/1k |
+| --- | --- | --- | --- | --- | --- | --- |
+| typesafe/jev-1.14 (default) | 0.649 | 1.000 | 0.376 | 0.000 | 202 ms | $0.027 |
+| liquid/d1.3-ultra (more coverage) | 0.722 | 0.978 | 0.518 | 0.015 | 249 ms | $0.014 |
+
 ## Development
 
 ```bash
@@ -119,6 +129,7 @@ npm test                          # 37 tests, no network, no credit
 npm run build                     # dist/ ready to load unpacked
 npm run dev                       # rebuild on change
 xvfb-run -a node e2e/demo.mjs     # loads the real extension in Chromium, asserts the badge
+OPENROUTER_API_KEY=... npm run bench -- --models shortlist   # benchmark, with a spend cap
 OPENROUTER_API_KEY=... npx vitest run tests/live.test.ts   # one real API run, writes evidence
 ```
 
