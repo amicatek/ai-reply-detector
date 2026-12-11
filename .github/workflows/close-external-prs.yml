@@ -1,13 +1,20 @@
 name: Close external pull requests
 
 # The project takes issues, not pull requests. GitHub has no setting to switch
-# PRs off, so this workflow closes any PR opened by someone outside the
-# maintainer team and explains where to go instead.
+# PRs off, so this closes any PR opened by someone outside the maintainer team
+# and says where to go instead.
+#
+# Why `workflow_run` and not `pull_request_target`: on this repository every
+# `pull_request_target` run ends in `startup_failure` with zero jobs, including a
+# ten-line probe workflow, so the event itself never starts here. `workflow_run`
+# fires from the base repository after CI finishes, with a write-capable token,
+# which is what closing a PR needs. If `workflow_run` ever fails the same way,
+# the honest move is to document manual closing, not to promise automation.
 
 on:
-  pull_request_target:
-    types: [opened, reopened]
-  workflow_dispatch:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
 
 permissions:
   contents: read
@@ -15,35 +22,48 @@ permissions:
 
 jobs:
   close:
+    # Only PRs run the `pull_request` CI; a push to main fires this too.
+    if: github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
-    # The event guard keeps a manual run from trying to close a PR that does not
-    # exist. The association guard is what decides whether this is an outsider.
-    if: >-
-      github.event_name == 'pull_request_target' &&
-      github.event.pull_request.author_association != 'MEMBER' &&
-      github.event.pull_request.author_association != 'OWNER' &&
-      github.event.pull_request.author_association != 'COLLABORATOR'
     steps:
-      - name: Comment and close
+      - name: Close the PR when the author is not a maintainer
         uses: actions/github-script@v7
         with:
           script: |
-            const pr = context.payload.pull_request;
+            const run = context.payload.workflow_run;
+            const { owner, repo } = context.repo;
+
+            const prs = await github.paginate(github.rest.pulls.list, {
+              owner,
+              repo,
+              state: 'open',
+              sort: 'updated',
+              per_page: 100,
+            });
+            const pr = prs.find((candidate) => candidate.head.sha === run.head_sha);
+            if (!pr) {
+              core.info(`no open pull request for ${run.head_sha}`);
+              return;
+            }
+
+            const association = pr.author_association;
+            core.info(`#${pr.number} by ${pr.user.login} (${association})`);
+            if (['MEMBER', 'OWNER', 'COLLABORATOR'].includes(association)) {
+              core.info('maintainer pull request, nothing to do');
+              return;
+            }
+
             await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
+              owner,
+              repo,
               issue_number: pr.number,
               body: [
                 'Thanks for the work. This repository accepts issues, not pull requests, so this PR is being closed automatically.',
                 '',
-                'If it fixes a bug or adds something useful, open an issue at https://github.com/' + context.repo.owner + '/' + context.repo.repo + '/issues/new/choose and describe it there. A maintainer will write the change and credit your report.',
+                `If it fixes a bug or adds something useful, open an issue at https://github.com/${owner}/${repo}/issues/new/choose and describe it there. A maintainer will write the change and credit your report.`,
                 '',
                 'Forking under the MIT license is fine and needs no permission.',
               ].join('\n'),
             });
-            await github.rest.pulls.update({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: pr.number,
-              state: 'closed',
-            });
+            await github.rest.pulls.update({ owner, repo, pull_number: pr.number, state: 'closed' });
+            core.info(`closed #${pr.number}`);
