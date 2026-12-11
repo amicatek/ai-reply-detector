@@ -141,7 +141,7 @@ Architecture, thresholds and the error table are in [SPEC.md](SPEC.md).
 
 ## Contributing
 
-Issues are open, pull requests from outside are closed automatically. See
+Issues are open, pull requests from forks are closed automatically. See
 [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
 
 ## License

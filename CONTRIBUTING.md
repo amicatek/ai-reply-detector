@@ -4,10 +4,10 @@ Thanks for caring about this. Two things to know before you write code.
 
 ## Issues are open, pull requests are closed
 
-The repository accepts **issues** and closes **pull requests from outside the maintainers**. GitHub
+The repository accepts **issues** and closes **pull requests whose branch comes from a fork**. GitHub
 does not allow disabling PRs, so a workflow does it: `.github/workflows/close-external-prs.yml`
-closes any PR opened by someone who is not a member of the `amicatek` organization and leaves a
-comment pointing here. Do not take it personally, and do not open a PR to argue about it.
+closes any PR from a fork and leaves a comment pointing here. A branch pushed to this repository is a
+maintainer's work and stays open. Do not take it personally, and do not open a PR to argue about it.
 
 ## How to contribute
 

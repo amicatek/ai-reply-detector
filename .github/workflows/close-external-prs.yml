@@ -1,8 +1,9 @@
 name: Close external pull requests
 
-# The project takes issues, not pull requests. GitHub has no setting to switch
-# PRs off, so this closes any PR opened by someone outside the maintainer team
-# and says where to go instead.
+# The project takes issues, not pull requests from outside. GitHub has no
+# setting to switch PRs off, so this closes any PR whose branch comes from a
+# fork and says where to go instead. A branch inside this repository is a
+# maintainer's or our own app's work, and stays open.
 #
 # Why `workflow_run` and not `pull_request_target`: on this repository every
 # `pull_request_target` run ends in `startup_failure` with zero jobs, including a
@@ -10,6 +11,14 @@ name: Close external pull requests
 # fires from the base repository after CI finishes, with a write-capable token,
 # which is what closing a PR needs. If `workflow_run` ever fails the same way,
 # the honest move is to document manual closing, not to promise automation.
+#
+# Why the decision is the fork of the branch and not the author: two earlier
+# versions asked who opened the PR and both got it wrong. `author_association`
+# read NONE for a maintainer whose org membership is private, and
+# `getCollaboratorPermissionLevel` reads `none` for a GitHub App, so the second
+# version closed our own app's PR seconds after it opened. Where the branch
+# lives is the fact the threat model is about, and it covers a maintainer, a
+# bot, Dependabot and a stranger in one line.
 
 on:
   workflow_run:
@@ -26,7 +35,7 @@ jobs:
     if: github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - name: Close the PR when the author is not a maintainer
+      - name: Close the PR when the branch comes from a fork
         uses: actions/github-script@v8
         with:
           script: |
@@ -46,24 +55,17 @@ jobs:
               return;
             }
 
-            // `author_association` reads NONE for a member whose org membership is
-            // private, and that turned a maintainer PR into an "outsider" in the
-            // first live run. Permission level is the fact that matters.
-            const login = pr.user.login;
-            let permission = 'none';
-            try {
-              const result = await github.rest.repos.getCollaboratorPermissionLevel({
-                owner,
-                repo,
-                username: login,
-              });
-              permission = result.data.permission ?? 'none';
-            } catch (error) {
-              core.info(`could not read the permission of ${login}: ${error.status ?? error.message}`);
-            }
-            core.info(`#${pr.number} by ${login} (association ${pr.author_association}, permission ${permission})`);
-            if (['admin', 'write', 'maintain'].includes(permission)) {
-              core.info('maintainer pull request, nothing to do');
+            // Where the branch lives decides, not who opened the PR. Both
+            // `author_association` and `getCollaboratorPermissionLevel` called a
+            // legitimate PR an outsider: the first for private org membership,
+            // the second for a GitHub App, which is never a collaborator.
+            // `head.repo` is null when the fork has been deleted, which is still
+            // an outside branch.
+            const headRepo = pr.head.repo?.full_name ?? null;
+            const isFork = headRepo !== `${owner}/${repo}`;
+            core.info(`#${pr.number} by ${pr.user.login} from ${headRepo ?? 'a deleted fork'} (fork ${isFork})`);
+            if (!isFork) {
+              core.info('branch in this repository, nothing to do');
               return;
             }
 
