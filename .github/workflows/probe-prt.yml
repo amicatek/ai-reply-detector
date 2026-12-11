@@ -1,0 +1,17 @@
+name: Probe pull_request_target
+
+# Diagnostic only: does this repository start a pull_request_target workflow at
+# all? Deleted once the answer is in.
+on:
+  pull_request_target:
+    types: [opened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "started"
