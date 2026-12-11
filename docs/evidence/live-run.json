@@ -1,0 +1,53 @@
+{
+  "ranAt": "2026-12-11T19:23:25.421Z",
+  "model": "typesafe/jev-1.14",
+  "key": {
+    "limitUsd": 10,
+    "remainingUsd": 6.942553607
+  },
+  "totalCostUsd": 0.000083916,
+  "rows": [
+    {
+      "id": "live-human",
+      "kind": "post",
+      "text": "missed the bus twice today, then found a bakery that sells the good cheese. net positive.",
+      "model": "typesafe/jev-1.14-20261014",
+      "provider": "TypeSafe",
+      "aiProbability": 0.23,
+      "authorship": "human",
+      "authorshipConfidence": 0.87,
+      "verdict": "human",
+      "costUsd": 0.00002667,
+      "inputTokens": 635,
+      "latencyMs": 200
+    },
+    {
+      "id": "live-model",
+      "kind": "post",
+      "text": "In today's fast-paced world, growth isn't just about tactics — it's about clarity. Leaders must delve into the data, unlock leverage and foster a seamless culture.",
+      "model": "typesafe/jev-1.14-20261014",
+      "provider": "TypeSafe",
+      "aiProbability": 0.86,
+      "authorship": "ai_generated",
+      "authorshipConfidence": 0.87,
+      "verdict": "ai",
+      "costUsd": 0.000027342,
+      "inputTokens": 651,
+      "latencyMs": 187
+    },
+    {
+      "id": "live-reply",
+      "kind": "reply",
+      "text": "Sorry to hear that. It is a powerful reminder that resilience is built in moments like these. Here are three steps to unlock your next chapter — and it starts with clarity.",
+      "model": "typesafe/jev-1.14-20261014",
+      "provider": "TypeSafe",
+      "aiProbability": 0.9,
+      "authorship": "ai_generated",
+      "authorshipConfidence": 0.88,
+      "verdict": "ai",
+      "costUsd": 0.000029904,
+      "inputTokens": 712,
+      "latencyMs": 247
+    }
+  ]
+}

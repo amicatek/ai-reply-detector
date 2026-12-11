@@ -1,0 +1,56 @@
+name: Bug report
+description: Something does not work, or a badge is wrong.
+title: 'bug: '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste your OpenRouter API key here. Do not paste someone else's post in full.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you expected, and what the extension did instead.
+      placeholder: I opened x.com, the post had no badge at all, and the extension popup showed...
+    validations:
+      required: true
+  - type: dropdown
+    id: setting
+    attributes:
+      label: Privacy checkbox
+      description: With it off, nothing is sent and no badge can appear.
+      options:
+        - 'On'
+        - 'Off'
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model id
+      description: The value the popup shows in the model dropdown.
+      placeholder: typesafe/jev-1.14
+    validations:
+      required: false
+  - type: input
+    id: versions
+    attributes:
+      label: Chrome and extension versions
+      placeholder: Chrome 141.0.7, extension 0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: badge
+    attributes:
+      label: For a wrong badge
+      description: The probability shown, the verdict, and why you think it is wrong. A short paraphrase of the post is enough.
+    validations:
+      required: false
+  - type: textarea
+    id: error
+    attributes:
+      label: Error text
+      description: Hover the badge and paste the tooltip, minus your key.
+    validations:
+      required: false

@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "AI Reply Detector for X",
+  "version": "0.1.0",
+  "description": "Flags likely AI-generated posts and replies on X using OpenRouter decision models and your own API key.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage"],
+  "host_permissions": ["https://openrouter.ai/*"],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["content/content-script.js"],
+      "css": ["content/content-script.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "AI Reply Detector for X"
+  }
+}

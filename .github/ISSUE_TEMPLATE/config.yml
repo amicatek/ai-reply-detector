@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/amicatek/ai-reply-detector/security/advisories/new
+    about: Do not report a security problem in a public issue. Use a private advisory.
+  - name: How the detector decides
+    url: https://github.com/amicatek/ai-reply-detector/blob/main/SPEC.md
+    about: Questions and thresholds, before you file a wrong-badge report.

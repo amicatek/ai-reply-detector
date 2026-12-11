@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Reply Detector for X</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <h1>AI Reply Detector</h1>
+      <label class="switch">
+        <input type="checkbox" id="enabled" />
+        <span>On</span>
+      </label>
+    </header>
+
+    <section>
+      <h2>OpenRouter key</h2>
+      <p class="hint">
+        Your key is stored only in this browser profile, in <code>chrome.storage.local</code>, and is sent
+        only to <code>openrouter.ai</code>. It is never logged and never sent to us: there is no server.
+      </p>
+      <div class="row">
+        <input type="password" id="apiKey" placeholder="sk-or-v1-..." autocomplete="off" spellcheck="false" />
+        <button id="saveKey" type="button">Save</button>
+      </div>
+      <div class="row">
+        <button id="testKey" type="button">Test key</button>
+        <button id="clearKey" type="button" class="ghost">Forget key</button>
+      </div>
+      <p id="keyStatus" class="status" role="status"></p>
+    </section>
+
+    <section>
+      <h2>Model</h2>
+      <div class="row">
+        <select id="model"></select>
+        <button id="reloadModels" type="button" class="ghost" title="Fetch the live catalog">↻</button>
+      </div>
+      <p id="modelStatus" class="hint"></p>
+    </section>
+
+    <section>
+      <h2>Privacy</h2>
+      <label class="check">
+        <input type="checkbox" id="consent" />
+        <span>
+          I understand that the post text is sent to OpenRouter for classification, and I want that.
+        </span>
+      </label>
+      <p class="hint">
+        With this off, nothing leaves the browser: the extension only runs the local pre-filter, which
+        draws nothing.
+      </p>
+    </section>
+
+    <section>
+      <h2>Sensitivity</h2>
+      <label class="slider">
+        <span>Local pre-filter: call the model above <output id="localThresholdValue">30</output>/100</span>
+        <input type="range" id="localThreshold" min="0" max="100" step="5" />
+      </label>
+      <label class="slider">
+        <span>AI threshold: badge at <output id="aiThresholdValue">70</output>% or more</span>
+        <input type="range" id="aiThreshold" min="50" max="95" step="5" />
+      </label>
+      <label class="check">
+        <input type="checkbox" id="showUnsure" />
+        <span>Also show an "unsure" badge between the bands</span>
+      </label>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="detectPosts" /><span>Top-level posts</span></label>
+        <label class="check"><input type="checkbox" id="detectReplies" /><span>Replies</span></label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Muted accounts</h2>
+      <p class="hint">One handle per line, without the @. Their posts are never classified.</p>
+      <textarea id="mutedAccounts" rows="3" spellcheck="false" placeholder="someone&#10;another_account"></textarea>
+    </section>
+
+    <section>
+      <h2>Usage</h2>
+      <p id="usage" class="status"></p>
+      <label class="slider">
+        <span>Local cap: <output id="maxCallsValue">20</output> API calls per minute</span>
+        <input type="range" id="maxCalls" min="5" max="60" step="5" />
+      </label>
+      <div class="row">
+        <button id="clearCache" type="button" class="ghost">Clear cache</button>
+        <button id="resetUsage" type="button" class="ghost">Reset counter</button>
+      </div>
+    </section>
+
+    <p class="hint footer">
+      A probability is not proof. A false positive says a person wrote like a model, always check before
+      you block or report.
+    </p>
+    <script src="popup.js"></script>
+  </body>
+</html>

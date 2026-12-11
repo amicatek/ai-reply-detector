@@ -1,0 +1,26 @@
+{
+  "name": "ai-reply-detector",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chrome extension that flags likely AI-generated posts and replies on X, using OpenRouter decision models with the user's own API key.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc --noEmit && vitest run",
+    "e2e": "node e2e/demo.mjs",
+    "e2e:xvfb": "xvfb-run -a node e2e/demo.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.30",
+    "esbuild": "^0.27.2",
+    "happy-dom": "^20.0.0",
+    "playwright-core": "^1.66.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

@@ -1,0 +1,42 @@
+name: Close external pull requests
+
+# The project takes issues, not pull requests. GitHub has no setting to switch
+# PRs off, so this workflow closes any PR opened by someone outside the
+# maintainer team and explains where to go instead.
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.author_association != 'MEMBER' && github.event.pull_request.author_association != 'OWNER' && github.event.pull_request.author_association != 'COLLABORATOR'
+    steps:
+      - name: Comment and close
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr.number,
+              body: [
+                'Thanks for the work. This repository accepts issues, not pull requests, so this PR is being closed automatically.',
+                '',
+                'If it fixes a bug or adds something useful, open an issue at https://github.com/' + context.repo.owner + '/' + context.repo.repo + '/issues/new/choose and describe it there. A maintainer will write the change and credit your report.',
+                '',
+                'Forking under the MIT license is fine and needs no permission.',
+              ].join('\n'),
+            });
+            await github.rest.pulls.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pr.number,
+              state: 'closed',
+            });
