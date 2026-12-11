@@ -195,6 +195,10 @@ async function init(): Promise<void> {
     if (response.ok) setStatus($('usage'), `Cache cleared: ${response.removed} entries removed.`, '');
   });
 
+  $('openBench').addEventListener('click', () => {
+    void chrome.tabs.create({ url: chrome.runtime.getURL('bench/bench.html') });
+  });
+
   $('resetUsage').addEventListener('click', async () => {
     await send({ type: 'resetUsage' });
     const usage = await send({ type: 'getUsage' });

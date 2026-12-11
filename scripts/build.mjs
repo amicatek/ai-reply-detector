@@ -9,6 +9,7 @@ const entries = [
   { in: 'src/background/service-worker.ts', out: 'background/service-worker', format: 'esm' },
   { in: 'src/content/content-script.ts', out: 'content/content-script', format: 'iife' },
   { in: 'src/popup/popup.ts', out: 'popup/popup', format: 'iife' },
+  { in: 'src/bench/bench.ts', out: 'bench/bench', format: 'iife' },
 ];
 
 const common = {
@@ -24,7 +25,26 @@ const staticFiles = [
   ['src/popup/popup.html', 'popup/popup.html'],
   ['src/popup/popup.css', 'popup/popup.css'],
   ['src/content/content-script.css', 'content/content-script.css'],
+  ['src/bench/bench.html', 'bench/bench.html'],
+  ['src/bench/bench.css', 'bench/bench.css'],
 ];
+
+/**
+ * The dataset is JSONL in the repository (one example per line, easy to diff)
+ * and JSON in the build (easy to fetch from the extension page).
+ */
+async function writeDatasetJson() {
+  const { readFile } = await import('node:fs/promises');
+  const raw = await readFile(new URL('../bench/dataset.jsonl', import.meta.url), 'utf8');
+  const rows = raw
+    .split('\n')
+    .filter((line) => line.trim())
+    .map((line) => JSON.parse(line));
+  await mkdir(new URL(`../${outdir}/bench`, import.meta.url), { recursive: true });
+  await cp(new URL('../bench/dataset.jsonl', import.meta.url), new URL(`../${outdir}/bench/dataset.jsonl`, import.meta.url));
+  const { writeFile } = await import('node:fs/promises');
+  await writeFile(new URL(`../${outdir}/bench/dataset.json`, import.meta.url), `${JSON.stringify(rows, null, 2)}\n`);
+}
 
 async function copyStatic() {
   for (const [from, to] of staticFiles) {
@@ -50,6 +70,7 @@ if (watch) {
   );
   await Promise.all(contexts.map((c) => c.watch()));
   await copyStatic();
+  await writeDatasetJson();
   console.log('watching for changes...');
 } else {
   if (!existsSync('src')) throw new Error('run from the repository root');
@@ -64,5 +85,6 @@ if (watch) {
     ),
   );
   await copyStatic();
+  await writeDatasetJson();
   console.log(`built extension into ${outdir}/`);
 }

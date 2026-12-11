@@ -224,6 +224,24 @@ async function main() {
       flagged: flagged.length,
       badges,
     };
+    // Second phase: the bench page must load, run a couple of examples and
+    // render a metrics table, all through the same service worker.
+    const extensionId = new URL(worker.url()).host;
+    const bench = await context.newPage();
+    await bench.goto(`chrome-extension://${extensionId}/bench/bench.html`);
+    await bench.locator('#models input').first().waitFor({ timeout: 15_000 });
+    await bench.fill('#limit', '3');
+    await bench.fill('#cap', '0.02');
+    await bench.click('#start');
+    await bench.locator('#table table tbody tr').first().waitFor({ timeout: 20_000 });
+    const benchRows = await bench.locator('#table table tbody tr').count();
+    const benchStatus = await bench.locator('#status').textContent();
+    result.bench = { models: benchRows, status: (benchStatus ?? '').trim() };
+    if (benchRows < 1) {
+      result.ok = false;
+      console.error('[bench] no metrics row rendered');
+    }
+
     console.log(JSON.stringify(result));
     if (!result.ok) process.exitCode = 1;
   } finally {
