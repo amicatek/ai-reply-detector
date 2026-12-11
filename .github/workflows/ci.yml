@@ -25,4 +25,11 @@ jobs:
       - run: npm run build
       - name: Manifest must be valid JSON with MV3
         run: node -e "const m=require('./dist/manifest.json'); if(m.manifest_version!==3) throw new Error('not MV3')"
+      # Blocking on purpose, and it covers dev dependencies too. Test and build
+      # tooling runs with this repository's code and with its output, so a
+      # critical advisory in a dev dependency is a real finding, not noise: the
+      # first run of this job caught a critical prototype-pollution advisory
+      # pulled in by vitest 3. Prod-only audit (`--omit=dev`) would have been
+      # green that day and said nothing. Do not soften this step to a
+      # non-blocking one; fix the version instead.
       - run: npm audit --audit-level=high
