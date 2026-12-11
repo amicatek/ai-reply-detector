@@ -198,6 +198,8 @@ async function main() {
     });
 
     const page = await context.newPage();
+    page.on('console', (message) => console.error(`[page:${message.type()}] ${message.text()}`));
+    page.on('pageerror', (error) => console.error(`[page:error] ${error.message}`));
     await page.goto('https://x.com/home', { waitUntil: 'domcontentloaded' });
     const badge = page.locator('.ard-badge');
     await badge.first().waitFor({ timeout: 20_000 });

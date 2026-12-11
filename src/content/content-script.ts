@@ -1,6 +1,6 @@
 import { extractPost, isTweetArticle, SELECTORS } from './extract';
 import { scoreLocally } from '../shared/heuristics';
-import { loadApiKey, loadSettings } from '../shared/settings';
+import { API_KEY_STORAGE_KEY, loadApiKey, loadSettings } from '../shared/settings';
 import type { Classification, Settings } from '../shared/types';
 import type { Request, ResponseFor } from '../shared/messages';
 
@@ -163,15 +163,25 @@ async function start(): Promise<void> {
   settings = await loadSettings();
   if (!settings.enabled) return;
   const apiKey = await loadApiKey();
-  // Without a key nothing is measured; the popup is where the user fixes it.
-  if (!apiKey) return;
+  if (!apiKey) {
+    // Without a key nothing is measured. Stay retryable: saving the key in the
+    // popup must start this tab without a reload.
+    started = false;
+    return;
+  }
   scan();
   observer.observe(document.body, { childList: true, subtree: true });
 }
 
 chrome.storage.onChanged.addListener(async (changes, area) => {
   if (area !== 'local') return;
-  if ('settings' in changes) {
+  // A key saved in the popup must start this tab without a reload. When the key
+  // and the settings arrive together, start() reads the settings itself.
+  if (!started && API_KEY_STORAGE_KEY in changes) {
+    await start();
+    return;
+  }
+  if (started && ('settings' in changes || API_KEY_STORAGE_KEY in changes)) {
     settings = await loadSettings();
     // Settings changed: forget what was drawn so the new gate applies.
     for (const article of Array.from(document.querySelectorAll(SELECTORS.tweet))) {

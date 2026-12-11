@@ -11,7 +11,7 @@
     "exactOptionalPropertyTypes": false,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
-    "types": ["chrome", "vitest/globals"],
+    "types": ["chrome", "vitest/globals", "node"],
     "noEmit": true
   },
   "include": ["src", "tests", "scripts"]
