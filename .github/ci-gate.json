@@ -1,0 +1,10 @@
+{
+  "checks": [
+    {
+      "name": "check",
+      "required": true
+    }
+  ],
+  "timeout_minutes": 30,
+  "poll_seconds": 15
+}
