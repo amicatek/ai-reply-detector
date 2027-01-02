@@ -14,7 +14,8 @@
     "lint": "tsc --noEmit && vitest run",
     "e2e": "node e2e/demo.mjs",
     "e2e:xvfb": "xvfb-run -a node e2e/demo.mjs",
-    "bench": "node bench/run.mjs"
+    "bench": "node bench/run.mjs",
+    "verify": "npm run typecheck && npm test && npm run build && npm audit --audit-level=high"
   },
   "devDependencies": {
     "@types/chrome": "^0.1.30",
