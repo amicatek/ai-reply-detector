@@ -17,12 +17,11 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: '24'
+          node-version: "24"
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      - name: Verificação (npm run verify)
+        run: npm run verify
       - name: Manifest must be valid JSON with MV3
         run: node -e "const m=require('./dist/manifest.json'); if(m.manifest_version!==3) throw new Error('not MV3')"
       # Blocking on purpose, and it covers dev dependencies too. Test and build
